@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campus Voice Helpdesk · Demo College</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">CV</div>
+        <div>
+          <h1>Campus Voice Helpdesk</h1>
+          <div class="brand-sub">Demo College · English · తెలుగు · हिन्दी</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+        <span id="voiceCapPill" class="status-pill">Voices...</span>
+        <select id="modelSelect" class="select-pill" title="Local Ollama Model">
+          <option value="gemma3:4b">gemma3:4b</option>
+        </select>
+        <a href="/admin" class="nav-btn primary">Admin</a>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel">
+        <!-- Dark Concentric-Wave Hero Card with Lime Orb & Animal Mascots -->
+        <div class="hero-stage">
+          <canvas id="heroWaveBg" aria-hidden="true"></canvas>
+          <div class="hero-content">
+            <div class="hero-top">
+              <div class="orb-stage">
+                <canvas id="voiceOrb" title="Speak"></canvas>
+                <div id="orbStateBadge" class="orb-state-badge">Ready</div>
+              </div>
+
+              <div class="hero-controls">
+                <h2>Ask Demo College</h2>
+                <div class="lang-toggle" role="group" aria-label="Language">
+                  <button type="button" class="lang-btn active" data-lang="auto">Auto</button>
+                  <button type="button" class="lang-btn" data-lang="en">English</button>
+                  <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+                  <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated Animal Companions: Elephant, Panda, Bear -->
+            <div class="mascot-strip">
+              <!-- Elephant: Document Search & Memory -->
+              <div id="mascotElephant" class="mascot-card">
+                <svg class="mascot-svg" viewBox="0 0 64 64" aria-hidden="true">
+                  <g class="mascot-bob">
+                    <ellipse class="elephant-ear-l" cx="15" cy="30" rx="10" ry="13" fill="#94a3b8" />
+                    <ellipse class="elephant-ear-l" cx="15" cy="31" rx="6" ry="9" fill="#d9f53b" opacity="0.65" />
+                    <ellipse class="elephant-ear-r" cx="49" cy="30" rx="10" ry="13" fill="#94a3b8" />
+                    <ellipse class="elephant-ear-r" cx="49" cy="31" rx="6" ry="9" fill="#d9f53b" opacity="0.65" />
+                    <circle cx="32" cy="31" r="16" fill="#cbd5e1" />
+                    <circle class="eye-blink" cx="26" cy="27" r="2.2" fill="#111317" />
+                    <circle class="eye-blink" cx="38" cy="27" r="2.2" fill="#111317" />
+                    <circle cx="26.7" cy="26.2" r="0.7" fill="#ffffff" />
+                    <circle cx="38.7" cy="26.2" r="0.7" fill="#ffffff" />
+                    <path d="M24 36 Q20 40 22 42" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <path d="M40 36 Q44 40 42 42" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                    <path class="elephant-trunk" d="M29 33 C29 44, 30 52, 37 51 C40 50, 40 46, 36 46 C34 46, 35 41, 35 33 Z" fill="#b8c4d4" />
+                  </g>
+                </svg>
+                <div>
+                  <div class="mascot-name">Elephant</div>
+                  <div class="mascot-role">Docs &amp; Search</div>
+                </div>
+              </div>
+
+              <!-- Panda: Multilingual Voice -->
+              <div id="mascotPanda" class="mascot-card">
+                <svg class="mascot-svg" viewBox="0 0 64 64" aria-hidden="true">
+                  <g class="mascot-bob">
+                    <g class="panda-head">
+                      <circle cx="17" cy="17" r="7" fill="#111317" />
+                      <circle cx="47" cy="17" r="7" fill="#111317" />
+                      <ellipse cx="32" cy="34" rx="18" ry="16" fill="#ffffff" />
+                      <ellipse cx="24" cy="32" rx="5.5" ry="6.5" transform="rotate(-14 24 32)" fill="#111317" />
+                      <ellipse cx="40" cy="32" rx="5.5" ry="6.5" transform="rotate(14 40 32)" fill="#111317" />
+                      <circle class="eye-blink" cx="24.5" cy="31.5" r="2.1" fill="#ffffff" />
+                      <circle class="eye-blink" cx="39.5" cy="31.5" r="2.1" fill="#ffffff" />
+                      <circle cx="24.5" cy="31.5" r="1" fill="#111317" />
+                      <circle cx="39.5" cy="31.5" r="1" fill="#111317" />
+                      <ellipse cx="19" cy="39" rx="3" ry="1.8" fill="#d9f53b" opacity="0.85" />
+                      <ellipse cx="45" cy="39" rx="3" ry="1.8" fill="#d9f53b" opacity="0.85" />
+                      <ellipse cx="32" cy="37" rx="3.4" ry="2.3" fill="#111317" />
+                      <path d="M28.5 41 Q32 44 35.5 41" stroke="#111317" stroke-width="2" stroke-linecap="round" fill="none" />
+                    </g>
+                  </g>
+                </svg>
+                <div>
+                  <div class="mascot-name">Panda</div>
+                  <div class="mascot-role">EN · TE · HI Voice</div>
+                </div>
+              </div>
+
+              <!-- Bear: Truth Guardian -->
+              <div id="mascotBear" class="mascot-card">
+                <svg class="mascot-svg" viewBox="0 0 64 64" aria-hidden="true">
+                  <g class="mascot-bob">
+                    <circle cx="17" cy="18" r="6.8" fill="#6b4226" />
+                    <circle cx="17" cy="18" r="3.4" fill="#c79b74" />
+                    <circle cx="47" cy="18" r="6.8" fill="#6b4226" />
+                    <circle cx="47" cy="18" r="3.4" fill="#c79b74" />
+                    <circle cx="32" cy="34" r="16.5" fill="#855231" />
+                    <ellipse cx="32" cy="39" rx="8" ry="6.2" fill="#f0dec9" />
+                    <circle class="eye-blink" cx="25" cy="30" r="2.2" fill="#111317" />
+                    <circle class="eye-blink" cx="39" cy="30" r="2.2" fill="#111317" />
+                    <circle cx="25.7" cy="29.3" r="0.7" fill="#ffffff" />
+                    <circle cx="39.7" cy="29.3" r="0.7" fill="#ffffff" />
+                    <ellipse cx="32" cy="37" rx="3.2" ry="2.2" fill="#111317" />
+                    <path d="M29 41 Q32 43.5 35 41" stroke="#111317" stroke-width="1.8" stroke-linecap="round" fill="none" />
+                    <!-- Electric Lime Truth Shield -->
+                    <g class="bear-shield">
+                      <path d="M44 37 L54 37 L54 44 C54 49 49 52 49 52 C49 52 44 49 44 44 Z" fill="#d9f53b" stroke="#111317" stroke-width="1.4" />
+                      <path d="M46.8 44 L48.4 45.7 L51.6 42.2" stroke="#111317" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                    </g>
+                  </g>
+                </svg>
+                <div>
+                  <div class="mascot-name">Bear</div>
+                  <div class="mascot-role">Truth Gate</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="input-row">
+            <textarea
+              id="questionInput"
+              rows="2"
+              placeholder="Ask in English, తెలుగు, or हिन्दी..."
+            ></textarea>
+            <button type="button" id="micBtn" class="action-btn btn-mic">🎙 Speak</button>
+            <button type="button" id="askBtn" class="action-btn btn-ask">Ask</button>
+          </div>
+
+          <div class="voice-bar">
+            <span id="voiceTranscriptNote">Offline typed Q&amp;A ready</span>
+            <div class="voice-toggles">
+              <label class="switch-label">
+                <input type="checkbox" id="autoSpeakToggle" />
+                Auto-read
+              </label>
+              <button type="button" id="speakBtn" class="mini-btn">🔊 Read</button>
+              <button type="button" id="stopSpeakBtn" class="mini-btn">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-box">
+          <div class="pipeline-header">
+            <span>RAG Pipeline</span>
+            <span id="pipelineStatus">Standby</span>
+          </div>
+          <svg id="pipelineSvg" class="pipeline-svg" viewBox="0 0 720 62" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#d9f53b" />
+                <stop offset="100%" stop-color="#14161a" />
+              </linearGradient>
+            </defs>
+            <path id="pipeTrack1" class="pipe-track" d="M 155 31 L 195 31" />
+            <path id="pipeTrack2" class="pipe-track" d="M 355 31 L 395 31" />
+            <path id="pipeTrack3" class="pipe-track" d="M 545 31 L 585 31" />
+
+            <g id="pipeNode1" class="pipe-node">
+              <rect x="8" y="10" width="147" height="42" rx="10" />
+              <text x="81" y="35" text-anchor="middle">1. Query &amp; Lang</text>
+            </g>
+            <g id="pipeNode2" class="pipe-node">
+              <rect x="195" y="10" width="160" height="42" rx="10" />
+              <text x="275" y="35" text-anchor="middle">2. BM25 + bge-m3</text>
+            </g>
+            <g id="pipeNode3" class="pipe-node">
+              <rect x="395" y="10" width="150" height="42" rx="10" />
+              <text x="470" y="35" text-anchor="middle">3. Truth Gate ≥0.48</text>
+            </g>
+            <g id="pipeNode4" class="pipe-node">
+              <rect x="585" y="10" width="127" height="42" rx="10" />
+              <text x="648" y="35" text-anchor="middle">4. Cited Answer</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="answerCard" class="answer-card">
+          <div class="answer-meta">
+            <div id="answerBadges" class="answer-badges">
+              <span class="badge">Ready</span>
+            </div>
+            <span id="answerLatency" style="font-size:0.78rem;color:var(--ink-muted)"></span>
+          </div>
+          <div id="answerText" class="answer-text placeholder">
+            Tap a sample question or ask above.
+          </div>
+          <div id="conflictBanner" class="conflict-banner" hidden></div>
+        </div>
+
+        <div class="samples-section">
+          <div class="section-label">
+            <span>Sample Questions</span>
+          </div>
+          <div id="sampleGrid" class="sample-grid"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="section-label">
+          <span>Sources</span>
+          <span id="sourcesCount" class="badge">0</span>
+        </div>
+        <div id="sourcesList" class="sources-list">
+          <div class="turn-item" style="color:var(--ink-muted)">
+            Matched page excerpts appear here.
+          </div>
+        </div>
+
+        <div class="history-box">
+          <div class="section-label">
+            <span>Recent (3 Turns)</span>
+            <button type="button" id="clearHistoryBtn" class="mini-btn">Clear</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

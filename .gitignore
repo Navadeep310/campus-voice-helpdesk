@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/*.json
+documents/Sai_Navadeep_Resume.pdf
+documents/IoT_Protocols_MQTT_CoAP.pdf
+.DS_Store
+Thumbs.db

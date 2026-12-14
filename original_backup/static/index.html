@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Chat with Documents (Baseline)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    textarea, input { width: 100%; padding: 0.6rem; margin: 0.5rem 0; }
+    button { padding: 0.6rem 1.2rem; cursor: pointer; }
+    pre { background: #f4f4f5; padding: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Chat with Documents (v1)</h1>
+  <input type="file" id="docFile" accept=".pdf,.docx" />
+  <button onclick="upload()">Upload & Index</button>
+  <p id="uploadStatus"></p>
+  <textarea id="question" rows="3" placeholder="Ask a question..."></textarea>
+  <button onclick="ask()">Ask</button>
+  <h3>Answer</h3>
+  <pre id="answer"></pre>
+  <script>
+    async function upload() {
+      const f = document.getElementById("docFile").files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("file", f);
+      const r = await fetch("/upload", { method: "POST", body: fd });
+      document.getElementById("uploadStatus").textContent = JSON.stringify(await r.json());
+    }
+    async function ask() {
+      const q = document.getElementById("question").value;
+      const r = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q })
+      });
+      document.getElementById("answer").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+  </script>
+</body>
+</html>

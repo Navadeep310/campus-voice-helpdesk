@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Campus Voice Helpdesk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">CV</div>
+        <div>
+          <h1>Admin &amp; Documents</h1>
+          <div class="brand-sub">Demo College · PDF &amp; DOCX Index</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill">
+          <span id="adminDot" class="status-dot"></span>
+          <span id="adminStatusText">Loading...</span>
+        </div>
+        <a href="/" class="nav-btn primary">← Helpdesk</a>
+      </div>
+    </header>
+
+    <main class="admin-grid">
+      <section class="panel">
+        <div class="section-label"><span>Upload Circular</span></div>
+
+        <div id="dropzone" class="dropzone">
+          <div style="font-size:1.7rem;margin-bottom:4px">🐘</div>
+          <div style="font-weight:700;color:var(--ink)">Drop PDF or DOCX</div>
+          <input type="file" id="fileInput" accept=".pdf,.docx" hidden />
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button type="button" id="reindexBtn" class="action-btn btn-ask" style="flex:1">
+            ↻ Re-index All
+          </button>
+        </div>
+
+        <div id="adminMsg" style="margin-top:12px;font-size:0.88rem;color:var(--text-main);font-weight:700"></div>
+
+        <div class="pipeline-box" style="margin-top:16px">
+          <div class="pipeline-header"><span>Config</span></div>
+          <div id="sysConfig" style="font-size:0.86rem;color:var(--ink);line-height:1.7">Loading...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-label">
+          <span>Indexed Files</span>
+          <span id="docSummaryBadge" class="badge teal">0 files</span>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="docs-table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Date</th>
+                <th>Pages</th>
+                <th>Chunks</th>
+                <th>OCR</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="docsTbody">
+              <tr><td colspan="6" style="color:var(--ink-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const reindexBtn = document.getElementById("reindexBtn");
+    const adminMsg = document.getElementById("adminMsg");
+    const docsTbody = document.getElementById("docsTbody");
+    const docSummaryBadge = document.getElementById("docSummaryBadge");
+    const adminDot = document.getElementById("adminDot");
+    const adminStatusText = document.getElementById("adminStatusText");
+    const sysConfig = document.getElementById("sysConfig");
+
+    function esc(s) {
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    }
+
+    async function loadAdminData() {
+      const [hRes, dRes] = await Promise.all([fetch("/health"), fetch("/documents")]);
+      const health = await hRes.json();
+      const docs = await dRes.json();
+
+      adminDot.className = health.ollama_ok ? "status-dot ok" : "status-dot err";
+      adminStatusText.textContent = health.ollama_ok
+        ? `Ready · ${health.indexed_chunks} chunks`
+        : "Ollama Offline";
+
+      sysConfig.innerHTML = `
+        Embed: <code>${esc(health.embed_model)}</code><br/>
+        Chat: <code>${esc(health.chat_model)}</code><br/>
+        Threshold: <code>${health.sim_threshold}</code>
+      `;
+
+      const files = docs.files || [];
+      docSummaryBadge.textContent = `${files.length} files · ${docs.total_chunks} chunks`;
+      if (files.length === 0) {
+        docsTbody.innerHTML = `<tr><td colspan="6" style="color:var(--ink-muted)">No documents indexed.</td></tr>`;
+        return;
+      }
+
+      docsTbody.innerHTML = files
+        .map((f) => {
+          let ocrBadge = `<span class="badge teal">Text OK</span>`;
+          if (f.ocr_used) ocrBadge = `<span class="badge amber">OCR Used</span>`;
+          else if (f.ocr_note) ocrBadge = `<span class="badge rose" title="${esc(f.ocr_note)}">OCR Needed</span>`;
+          return `
+            <tr>
+              <td><strong>${esc(f.file)}</strong><br/><span style="font-size:0.76rem;color:var(--ink-muted)">${f.size_kb} KB</span></td>
+              <td>${esc(f.date || "—")}</td>
+              <td>${f.pages}</td>
+              <td>${f.chunks}</td>
+              <td>${ocrBadge}</td>
+              <td><button class="mini-btn" onclick="deleteFile('${esc(f.file)}')">Delete</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function uploadFile(file) {
+      if (!file) return;
+      adminMsg.textContent = `Indexing ${file.name}...`;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        adminMsg.textContent = `Error: ${data.detail || "Upload failed"}`;
+        return;
+      }
+      adminMsg.textContent = `Indexed ${data.uploaded} (${data.chunks} chunks).`;
+      await loadAdminData();
+    }
+
+    window.deleteFile = async (name) => {
+      if (!confirm(`Delete ${name}?`)) return;
+      const res = await fetch(`/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+      if (res.ok) {
+        adminMsg.textContent = `Removed ${name}.`;
+        await loadAdminData();
+      }
+    };
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => uploadFile(fileInput.files[0]));
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      uploadFile(e.dataTransfer.files[0]);
+    });
+
+    reindexBtn.addEventListener("click", async () => {
+      reindexBtn.disabled = true;
+      adminMsg.textContent = "Re-indexing...";
+      try {
+        const res = await fetch("/reindex", { method: "POST" });
+        const data = await res.json();
+        adminMsg.textContent = `Done: ${data.files} files (${data.chunks} chunks).`;
+        await loadAdminData();
+      } finally {
+        reindexBtn.disabled = false;
+      }
+    });
+
+    loadAdminData();
+  </script>
+</body>
+</html>
