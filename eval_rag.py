@@ -61,16 +61,25 @@ def check_citation_contains_fact(index: HybridRAGIndex, answer: str, source_veri
     return False
 
 
-def evaluate_retrieval_only() -> dict:
-    """Fast retrieval-only check across all 45 questions (no LLM generation)."""
+def load_index(rebuild_index: bool) -> HybridRAGIndex:
     index = HybridRAGIndex(INDEX_PATH)
+    if rebuild_index or not index.items:
+        print(f"Building hybrid index from {DOCS_PATH}...", flush=True)
+        stats = index.build_from_folder(DOCS_PATH)
+        print(f"Indexed {stats['files']} files, {stats['chunks']} chunks.", flush=True)
+    return index
+
+
+def evaluate_retrieval_only(rebuild_index: bool = False) -> dict:
+    """Fast retrieval-only check across all 45 questions (no LLM generation)."""
+    index = load_index(rebuild_index)
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     hits_ok = 0
     ans_total = 0
     ans_cos, unans_cos = [], []
 
     for q in questions:
-        res = index.search(q["question"], top_k=4)
+        res = index.search(q["question"], top_k=5)
         max_cos = res["max_cosine"]
         cat = q["category"]
         if cat == "unanswerable":
@@ -121,11 +130,7 @@ def evaluate(
     limit: int = 0,
     ids: list[str] | None = None,
 ) -> dict:
-    index = HybridRAGIndex(INDEX_PATH)
-    if rebuild_index or not index.items:
-        print(f"Building hybrid index from {DOCS_PATH}...", flush=True)
-        stats = index.build_from_folder(DOCS_PATH)
-        print(f"Indexed {stats['files']} files, {stats['chunks']} chunks.", flush=True)
+    index = load_index(rebuild_index)
 
     questions = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
     if ids:
@@ -242,7 +247,7 @@ if __name__ == "__main__":
     parser.add_argument("--retrieval-only", action="store_true")
     args = parser.parse_args()
     if args.retrieval_only:
-        evaluate_retrieval_only()
+        evaluate_retrieval_only(rebuild_index=args.rebuild)
     else:
         id_list = [x.strip() for x in args.ids.split(",") if x.strip()] or None
         evaluate(
