@@ -77,6 +77,7 @@ def install():
     $link.TargetPath = Join-Path $root '.venv\Scripts\pythonw.exe'
     $link.Arguments = 'desktop.py'
     $link.WorkingDirectory = $root
+    $link.IconLocation = (Join-Path $root "static\campus.ico") + ",0"
     $link.Save()
     """
     subprocess.run(["powershell.exe", "-NoProfile", "-Command", shortcut], check=True)
@@ -103,6 +104,7 @@ def launch():
         open_app()
         return
     window = tk.Tk()
+    window.iconbitmap(str(ROOT / "static" / "campus.ico"))
     window.title("Campus Voice Helpdesk")
     window.geometry("410x155")
     status = tk.Label(window, text="Checking Ollama and indexing documents...\nFirst launch may take several minutes.", pady=18)

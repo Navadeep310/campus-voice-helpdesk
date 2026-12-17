@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Campus Voice Helpdesk</title>
+  <defs>
+    <linearGradient id="ink" x2=".85" y2="1">
+      <stop stop-color="#34394a"/><stop offset="1" stop-color="#0c0e14"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".4" y2="1">
+      <stop stop-color="#f4ff86"/><stop offset="1" stop-color="#c6f122"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#ink)"/>
+  <path d="M16 44 64 22 112 44 64 65Z" fill="url(#lime)" stroke="#d9f53b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M105 47V72" stroke="#d9f53b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M36 68v10m14-4v17m14-11v21m14-27v17m14-23v10" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+</svg>
